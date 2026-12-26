@@ -37,9 +37,9 @@
 // xsi:type forces PHP SOAP to just leave the tags intact
 class SforceSoapClient extends \SoapClient
 {
-    public function __doRequest($request, $location, $action, $version, $one_way = 0)
+    public function __doRequest($request, $location, $action, $version, $one_way = false, $uriParserClass = null): ?string
     {
-        $response = parent::__doRequest($request, $location, $action, $version, $one_way);
+        $response = parent::__doRequest(...func_get_args());
 
         if (strpos($response, '<sf:OldValue') === false && strpos($response, '<sf:NewValue') === false) {
             return $response;
