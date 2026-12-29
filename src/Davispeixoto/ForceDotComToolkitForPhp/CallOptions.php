@@ -1,4 +1,6 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
+
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
 /*
  * Copyright (c) 2007, salesforce.com, inc.
@@ -37,5 +39,3 @@ class CallOptions
         $this->defaultNamespace = $defaultNamespace;
     }
 }
-
-?>

@@ -1,4 +1,6 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
+
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
 /*
  * Copyright (c) 2007, salesforce.com, inc.
@@ -20,9 +22,9 @@
 * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
 * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
 * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-		* TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+        * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
 * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-		* NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+        * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 * POSSIBILITY OF SUCH DAMAGE.
 */
 
@@ -43,7 +45,7 @@ class SObject
         }
 
         foreach ($response as $responseKey => $responseValue) {
-            if (in_array($responseKey, array('Id', 'type', 'any'))) {
+            if (in_array($responseKey, ['Id', 'type', 'any'])) {
                 continue;
             }
             $this->$responseKey = $responseValue;
@@ -61,7 +63,7 @@ class SObject
             try {
                 if ($response->any instanceof stdClass) {
                     if ($this->isSObject($response->any)) {
-                        $anArray = array();
+                        $anArray = [];
                         $sobject = new SObject($response->any);
                         $anArray[] = $sobject;
                         $this->sobjects = $anArray;
@@ -70,7 +72,7 @@ class SObject
                     }
                 } else {
                     if (is_array($response->any)) {
-                        $anArray = array();
+                        $anArray = [];
                         foreach ($response->any as $key => $item) {
                             if ($item instanceof stdClass) {
                                 if ($this->isSObject($item)) {
@@ -78,7 +80,7 @@ class SObject
                                     $anArray[$key] = $sobject;
                                 } else {
                                     if (!isset($this->queryResult)) {
-                                        $this->queryResult = array();
+                                        $this->queryResult = [];
                                     }
                                     array_push($this->queryResult, new QueryResult($item));
                                 }
@@ -111,8 +113,8 @@ class SObject
                     }
                 }
             } catch (Exception $e) {
-                error_log('salesforce exception: '. $e->getMessage());
-                error_log('salesforce exception: '. $e->getTraceAsString());
+                error_log('salesforce exception: ' . $e->getMessage());
+                error_log('salesforce exception: ' . $e->getTraceAsString());
             }
         }
     }
@@ -136,8 +138,10 @@ class SObject
     {
         $str = preg_replace('{sf:}', '', $any);
 
-        $array = $this->xml2array('<Object xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' . $str . '</Object>',
-            2);
+        $array = $this->xml2array(
+            '<Object xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' . $str . '</Object>',
+            2
+        );
 
         $xml = new stdClass();
         if (!count($array['Object'])) {
@@ -159,11 +163,11 @@ class SObject
     public function xml2array($contents, $get_attributes = 1)
     {
         if (!$contents) {
-            return array();
+            return [];
         }
 
         if (!function_exists('xml_parser_create')) {
-            return array('not found');
+            return ['not found'];
         }
 
         $parser = xml_parser_create();
@@ -173,14 +177,14 @@ class SObject
         xml_parser_free($parser);
 
         if (!$xml_values) {
-            return;
+            return [];
         }
 
         //Initializations
-        $xml_array = array();
-        $parents = array();
-        $opened_tags = array();
-        $arr = array();
+        $xml_array = [];
+        $parents = [];
+        $opened_tags = [];
+        $arr = [];
 
         $current = &$xml_array;
 
@@ -195,7 +199,7 @@ class SObject
             if ($get_attributes) {
                 switch ($get_attributes) {
                     case 1:
-                        $result = array();
+                        $result = [];
                         if (isset($value)) {
                             $result['value'] = $value;
                         }
@@ -212,14 +216,16 @@ class SObject
                         break;
 
                     case 2:
-                        $result = array();
+                        $result = [];
                         if (isset($value)) {
                             $result = $value;
                         }
 
                         //Check for nil and ignore other attributes.
-                        if (isset($attributes) && isset($attributes['xsi:nil']) && !strcasecmp($attributes['xsi:nil'],
-                                'true')
+                        if (isset($attributes) && isset($attributes['xsi:nil']) && !strcasecmp(
+                            $attributes['xsi:nil'],
+                            'true'
+                        )
                         ) {
                             $result = null;
                         }
@@ -241,7 +247,7 @@ class SObject
                     if (isset($current[$tag][0])) {
                         array_push($current[$tag], $result);
                     } else {
-                        $current[$tag] = array($current[$tag], $result);
+                        $current[$tag] = [$current[$tag], $result];
                     }
                     $last = count($current[$tag]) - 1;
                     $current = &$current[$tag][$last];
@@ -258,10 +264,10 @@ class SObject
                     ) {
                         array_push($current[$tag], $result); // ...push the new element into that array.
                     } else { //If it is not an array...
-                        $current[$tag] = array(
+                        $current[$tag] = [
                             $current[$tag],
-                            $result
-                        ); //...Make it an array using using the existing value and the new value
+                            $result,
+                        ]; //...Make it an array using using the existing value and the new value
                     }
                 }
 

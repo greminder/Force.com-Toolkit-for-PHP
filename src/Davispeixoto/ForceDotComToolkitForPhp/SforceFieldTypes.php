@@ -1,4 +1,6 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
+
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
 /*
  * Copyright (c) 2007, salesforce.com, inc.
@@ -46,5 +48,3 @@ class SforceFieldTypes
     const TREAT_BLANKS_AS_BLANK = 'BlankAsBlank';
     const TREAT_BLANKS_AS_ZERO = 'BlankAsZero';
 }
-
-?>

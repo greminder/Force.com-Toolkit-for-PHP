@@ -1,35 +1,37 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
 
-    /*
-     * Copyright (c) 2007, salesforce.com, inc.
-     * All rights reserved.
-     *
-     * Redistribution and use in source and binary forms, with or without modification, are permitted provided
-     * that the following conditions are met:
-     *
-     *    Redistributions of source code must retain the above copyright notice, this list of conditions and the
-     *    following disclaimer.
-     *
-     *    Redistributions in binary form must reproduce the above copyright notice, this list of conditions and
-     *    the following disclaimer in the documentation and/or other materials provided with the distribution.
-     *
-     *    Neither the name of salesforce.com, inc. nor the names of its contributors may be used to endorse or
-     *    promote products derived from this software without specific prior written permission.
-     *
-     * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
-     * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-     * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-     * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-     * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-     * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-     * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-     * POSSIBILITY OF SUCH DAMAGE.
-     */
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
-    /**
-     * This file contains one class.
-     * @package SalesforceSoapClient
-     */
+/*
+ * Copyright (c) 2007, salesforce.com, inc.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided
+ * that the following conditions are met:
+ *
+ *    Redistributions of source code must retain the above copyright notice, this list of conditions and the
+ *    following disclaimer.
+ *
+ *    Redistributions in binary form must reproduce the above copyright notice, this list of conditions and
+ *    the following disclaimer in the documentation and/or other materials provided with the distribution.
+ *
+ *    Neither the name of salesforce.com, inc. nor the names of its contributors may be used to endorse or
+ *    promote products derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+ * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/**
+ * This file contains one class.
+ * @package SalesforceSoapClient
+ */
 use SoapClient;
 use SoapHeader;
 use SoapVar;
@@ -42,7 +44,7 @@ use Exception;
  */
 class SforceBaseClient
 {
-    protected $sforce;
+    protected SoapClient $sforce;
     protected $sessionId;
     protected $location;
     protected $version = '27.0';
@@ -64,7 +66,7 @@ class SforceBaseClient
     protected $localeOptions;
     protected $packageVersionHeader;
 
-    protected function getSoapClient($wsdl, $options)
+    protected function getSoapClient($wsdl, $options): SoapClient
     {
         return new SoapClient($wsdl, $options);
     }
@@ -111,24 +113,24 @@ class SforceBaseClient
      *                       SoapClient constructor. @see
      *                       http://php.net/manual/en/soapclient.soapclient.php
      */
-    public function createConnection($wsdl, $proxy = null, $soap_options = array())
+    public function createConnection($wsdl, $proxy = null, $soap_options = [])
     {
         // use correct version comparison
         if (version_compare(PHP_VERSION, '5.3', '<')) {
-            throw new Exception ('PHP versions older than 5.3 are no longer supported. Please upgrade!');
+            throw new Exception('PHP versions older than 5.3 are no longer supported. Please upgrade!');
         }
 
-        $soapClientArray = array_merge(array(
+        $soapClientArray = array_merge([
             'user_agent' => 'salesforce-toolkit-php/' . $this->version,
             'encoding' => 'utf-8',
             'trace' => 1,
             'features' => SOAP_SINGLE_ELEMENT_ARRAYS,
-            'compression' => SOAP_COMPRESSION_ACCEPT | SOAP_COMPRESSION_GZIP
-        ), $soap_options);
+            'compression' => SOAP_COMPRESSION_ACCEPT | SOAP_COMPRESSION_GZIP,
+        ], $soap_options);
 
 
         if ($proxy != null) {
-            $proxySettings = array();
+            $proxySettings = [];
             $proxySettings['proxy_host'] = $proxy->host;
             $proxySettings['proxy_port'] = $proxy->port; // Use an integer, not a string
             $proxySettings['proxy_login'] = $proxy->login;
@@ -144,10 +146,10 @@ class SforceBaseClient
     public function setCallOptions($header)
     {
         if ($header != null) {
-            $this->callOptions = new SoapHeader($this->namespace, 'CallOptions', array(
+            $this->callOptions = new SoapHeader($this->namespace, 'CallOptions', [
                 'client' => $header->client,
-                'defaultNamespace' => $header->defaultNamespace
-            ));
+                'defaultNamespace' => $header->defaultNamespace,
+            ]);
         } else {
             $this->callOptions = null;
         }
@@ -159,21 +161,21 @@ class SforceBaseClient
      * @param string $username Username
      * @param string $password Password
      *
-     * @return LoginResult
+     * @return mixed LoginResult
      */
     public function login($username, $password)
     {
         $this->sforce->__setSoapHeaders(null);
         if ($this->callOptions != null) {
-            $this->sforce->__setSoapHeaders(array($this->callOptions));
+            $this->sforce->__setSoapHeaders([$this->callOptions]);
         }
         if ($this->loginScopeHeader != null) {
-            $this->sforce->__setSoapHeaders(array($this->loginScopeHeader));
+            $this->sforce->__setSoapHeaders([$this->loginScopeHeader]);
         }
-        $result = $this->sforce->login(array(
+        $result = $this->sforce->login([
             'username' => $username,
-            'password' => $password
-        ));
+            'password' => $password,
+        ]);
         $result = $result->result;
         $this->_setLoginHeader($result);
 
@@ -183,7 +185,7 @@ class SforceBaseClient
     /**
      * log outs from the salseforce system`
      *
-     * @return LogoutResult
+     * @return mixed LogoutResult
      */
     public function logout()
     {
@@ -196,7 +198,7 @@ class SforceBaseClient
     /**
      *invalidate Sessions from the salseforce system`
      *
-     * @return invalidateSessionsResult
+     * @return mixed invalidateSessionsResult
      */
     public function invalidateSessions()
     {
@@ -234,19 +236,19 @@ class SforceBaseClient
     {
         $this->sforce->__setSoapHeaders(null);
 
-        $header_array = array(
-            $this->sessionHeader
-        );
+        $header_array = [
+            $this->sessionHeader,
+        ];
 
         $header = $this->callOptions;
         if ($header != null) {
             array_push($header_array, $header);
         }
 
-        if ($call == "create" ||
-            $call == "merge" ||
-            $call == "update" ||
-            $call == "upsert"
+        if ($call == "create"
+            || $call == "merge"
+            || $call == "update"
+            || $call == "upsert"
         ) {
             $header = $this->assignmentRuleHeader;
             if ($header != null) {
@@ -261,10 +263,10 @@ class SforceBaseClient
             }
         }
 
-        if ($call == "create" ||
-            $call == "resetPassword" ||
-            $call == "update" ||
-            $call == "upsert"
+        if ($call == "create"
+            || $call == "resetPassword"
+            || $call == "update"
+            || $call == "upsert"
         ) {
             $header = $this->emailHeader;
             if ($header != null) {
@@ -272,12 +274,12 @@ class SforceBaseClient
             }
         }
 
-        if ($call == "create" ||
-            $call == "merge" ||
-            $call == "query" ||
-            $call == "retrieve" ||
-            $call == "update" ||
-            $call == "upsert"
+        if ($call == "create"
+            || $call == "merge"
+            || $call == "query"
+            || $call == "retrieve"
+            || $call == "update"
+            || $call == "upsert"
         ) {
             $header = $this->mruHeader;
             if ($header != null) {
@@ -292,9 +294,9 @@ class SforceBaseClient
             }
         }
 
-        if ($call == "query" ||
-            $call == "queryMore" ||
-            $call == "retrieve"
+        if ($call == "query"
+            || $call == "queryMore"
+            || $call == "retrieve"
         ) {
             $header = $this->queryHeader;
             if ($header != null) {
@@ -303,7 +305,7 @@ class SforceBaseClient
         }
 
         // try to add allowFieldTruncationHeader
-        $allowFieldTruncationHeaderCalls = array(
+        $allowFieldTruncationHeaderCalls = [
             'convertLead',
             'create',
             'merge',
@@ -311,7 +313,7 @@ class SforceBaseClient
             'undelete',
             'update',
             'upsert',
-        );
+        ];
         if (in_array($call, $allowFieldTruncationHeaderCalls)) {
             $header = $this->allowFieldTruncationHeader;
             if ($header != null) {
@@ -328,7 +330,7 @@ class SforceBaseClient
         }
 
         // try to add PackageVersionHeader
-        $packageVersionHeaderCalls = array(
+        $packageVersionHeaderCalls = [
             'convertLead',
             'create',
             'delete',
@@ -346,7 +348,7 @@ class SforceBaseClient
             'undelete',
             'update',
             'upsert',
-        );
+        ];
 
         if (in_array($call, $packageVersionHeaderCalls)) {
             $header = $this->packageVersionHeader;
@@ -361,10 +363,10 @@ class SforceBaseClient
     public function setAssignmentRuleHeader($header)
     {
         if ($header != null) {
-            $this->assignmentRuleHeader = new SoapHeader($this->namespace, 'AssignmentRuleHeader', array(
+            $this->assignmentRuleHeader = new SoapHeader($this->namespace, 'AssignmentRuleHeader', [
                 'assignmentRuleId' => $header->assignmentRuleId,
-                'useDefaultRule' => $header->useDefaultRuleFlag
-            ));
+                'useDefaultRule' => $header->useDefaultRuleFlag,
+            ]);
         } else {
             $this->assignmentRuleHeader = null;
         }
@@ -373,11 +375,11 @@ class SforceBaseClient
     public function setEmailHeader($header)
     {
         if ($header != null) {
-            $this->emailHeader = new SoapHeader($this->namespace, 'EmailHeader', array(
+            $this->emailHeader = new SoapHeader($this->namespace, 'EmailHeader', [
                 'triggerAutoResponseEmail' => $header->triggerAutoResponseEmail,
                 'triggerOtherEmail' => $header->triggerOtherEmail,
-                'triggerUserEmail' => $header->triggerUserEmail
-            ));
+                'triggerUserEmail' => $header->triggerUserEmail,
+            ]);
         } else {
             $this->emailHeader = null;
         }
@@ -386,10 +388,10 @@ class SforceBaseClient
     public function setLoginScopeHeader($header)
     {
         if ($header != null) {
-            $this->loginScopeHeader = new SoapHeader($this->namespace, 'LoginScopeHeader', array(
+            $this->loginScopeHeader = new SoapHeader($this->namespace, 'LoginScopeHeader', [
                 'organizationId' => $header->organizationId,
-                'portalId' => $header->portalId
-            ));
+                'portalId' => $header->portalId,
+            ]);
         } else {
             $this->loginScopeHeader = null;
         }
@@ -398,9 +400,9 @@ class SforceBaseClient
     public function setMruHeader($header)
     {
         if ($header != null) {
-            $this->mruHeader = new SoapHeader($this->namespace, 'MruHeader', array(
-                'updateMru' => $header->updateMruFlag
-            ));
+            $this->mruHeader = new SoapHeader($this->namespace, 'MruHeader', [
+                'updateMru' => $header->updateMruFlag,
+            ]);
         } else {
             $this->mruHeader = null;
         }
@@ -409,9 +411,9 @@ class SforceBaseClient
     public function setSessionHeader($id)
     {
         if ($id != null) {
-            $this->sessionHeader = new SoapHeader($this->namespace, 'SessionHeader', array(
-                'sessionId' => $id
-            ));
+            $this->sessionHeader = new SoapHeader($this->namespace, 'SessionHeader', [
+                'sessionId' => $id,
+            ]);
             $this->sessionId = $id;
         } else {
             $this->sessionHeader = null;
@@ -422,9 +424,9 @@ class SforceBaseClient
     public function setUserTerritoryDeleteHeader($header)
     {
         if ($header != null) {
-            $this->userTerritoryDeleteHeader = new SoapHeader($this->namespace, 'UserTerritoryDeleteHeader  ', array(
-                'transferToUserId' => $header->transferToUserId
-            ));
+            $this->userTerritoryDeleteHeader = new SoapHeader($this->namespace, 'UserTerritoryDeleteHeader  ', [
+                'transferToUserId' => $header->transferToUserId,
+            ]);
         } else {
             $this->userTerritoryDeleteHeader = null;
         }
@@ -433,9 +435,9 @@ class SforceBaseClient
     public function setQueryOptions($header)
     {
         if ($header != null) {
-            $this->queryHeader = new SoapHeader($this->namespace, 'QueryOptions', array(
-                'batchSize' => $header->batchSize
-            ));
+            $this->queryHeader = new SoapHeader($this->namespace, 'QueryOptions', [
+                'batchSize' => $header->batchSize,
+            ]);
         } else {
             $this->queryHeader = null;
         }
@@ -444,9 +446,12 @@ class SforceBaseClient
     public function setAllowFieldTruncationHeader($header)
     {
         if ($header != null) {
-            $this->allowFieldTruncationHeader = new SoapHeader($this->namespace, 'AllowFieldTruncationHeader', array(
-                    'allowFieldTruncation' => $header->allowFieldTruncation
-                )
+            $this->allowFieldTruncationHeader = new SoapHeader(
+                $this->namespace,
+                'AllowFieldTruncationHeader',
+                [
+                    'allowFieldTruncation' => $header->allowFieldTruncation,
+                ]
             );
         } else {
             $this->allowFieldTruncationHeader = null;
@@ -456,10 +461,12 @@ class SforceBaseClient
     public function setLocaleOptions($header)
     {
         if ($header != null) {
-            $this->localeOptions = new SoapHeader($this->namespace, 'LocaleOptions',
-                array(
-                    'language' => $header->language
-                )
+            $this->localeOptions = new SoapHeader(
+                $this->namespace,
+                'LocaleOptions',
+                [
+                    'language' => $header->language,
+                ]
             );
         } else {
             $this->localeOptions = null;
@@ -472,17 +479,18 @@ class SforceBaseClient
     public function setPackageVersionHeader($header)
     {
         if ($header != null) {
-            $headerData = array('packageVersions' => array());
+            $headerData = ['packageVersions' => []];
 
             foreach ($header->packageVersions as $key => $hdrElem) {
-                $headerData['packageVersions'][] = array(
+                $headerData['packageVersions'][] = [
                     'majorNumber' => $hdrElem->majorNumber,
                     'minorNumber' => $hdrElem->minorNumber,
                     'namespace' => $hdrElem->namespace,
-                );
+                ];
             }
 
-            $this->packageVersionHeader = new SoapHeader($this->namespace,
+            $this->packageVersionHeader = new SoapHeader(
+                $this->namespace,
                 'PackageVersionHeader',
                 $headerData
             );
@@ -584,7 +592,7 @@ class SforceBaseClient
     public function sendSingleEmail($request)
     {
         if (is_array($request)) {
-            $messages = array();
+            $messages = [];
             foreach ($request as $r) {
                 $email = new SoapVar($r, SOAP_ENC_OBJECT, 'SingleEmailMessage', $this->namespace);
                 array_push($messages, $email);
@@ -603,7 +611,7 @@ class SforceBaseClient
     public function sendMassEmail($request)
     {
         if (is_array($request)) {
-            $messages = array();
+            $messages = [];
             foreach ($request as $r) {
                 $email = new SoapVar($r, SOAP_ENC_OBJECT, 'MassEmailMessage', $this->namespace);
                 array_push($messages, $email);
@@ -631,13 +639,13 @@ class SforceBaseClient
      *
      * @param array $leadConverts Array of LeadConvert
      *
-     * @return LeadConvertResult
+     * @return mixed LeadConvertResult
      */
     public function convertLead($leadConverts)
     {
-		$this->setHeaders("convertLead");
+        $this->setHeaders("convertLead");
         $arg = new stdClass();
-        
+
         foreach ($leadConverts as $k => $lc) {
             if (isset($lc->contactRecord) && !$lc->contactRecord instanceof SoapVar) {
                 $lc->contactRecord = new SoapVar($lc->contactRecord, SOAP_ENC_OBJECT, 'Contact', $this->namespace);
@@ -653,17 +661,17 @@ class SforceBaseClient
 
             $leadConverts[$k] = $lc;
         }
-		
+
         $arg->leadConverts = $leadConverts;
-        
-		return $this->sforce->convertLead($arg);
-	}
+
+        return $this->sforce->convertLead($arg);
+    }
 
     /**
      * Deletes one or more new individual objects to your organization's data.
      *
      * @param array $ids Array of fields
-     * @return DeleteResult
+     * @return mixed DeleteResult
      */
     public function delete($ids)
     {
@@ -678,7 +686,7 @@ class SforceBaseClient
      * Deletes one or more new individual objects to your organization's data.
      *
      * @param array $ids Array of fields
-     * @return DeleteResult
+     * @return mixed DeleteResult
      */
     public function undelete($ids)
     {
@@ -693,7 +701,7 @@ class SforceBaseClient
      * Deletes one or more new individual objects to your organization's data.
      *
      * @param array $ids Array of fields
-     * @return DeleteResult
+     * @return mixed DeleteResult
      */
     public function emptyRecycleBin($ids)
     {
@@ -708,7 +716,7 @@ class SforceBaseClient
      * Process Submit Request for Approval
      *
      * @param array $processRequestArray
-     * @return ProcessResult
+     * @return mixed ProcessResult
      */
     public function processSubmitRequest($processRequestArray)
     {
@@ -731,7 +739,7 @@ class SforceBaseClient
      * Process Work Item Request for Approval
      *
      * @param array $processRequestArray
-     * @return ProcessResult
+     * @return mixed ProcessResult
      */
     public function processWorkitemRequest($processRequestArray)
     {
@@ -753,7 +761,7 @@ class SforceBaseClient
     /**
      * Retrieves a list of available objects for your organization's data.
      *
-     * @return DescribeGlobalResult
+     * @return mixed DescribeGlobalResult
      */
     public function describeGlobal()
     {
@@ -769,10 +777,12 @@ class SforceBaseClient
      * display-only views and record type mappings. Note that field-level security
      * and layout editability affects which fields appear in a layout.
      *
-     * @param string Type   Object Type
-     * @return DescribeLayoutResult
+     * @param string     $type Object Type
+     * @param array|null $recordTypeIds
+     *
+     * @return mixed DescribeLayoutResult
      */
-    public function describeLayout($type, array $recordTypeIds = null)
+    public function describeLayout($type, ?array $recordTypeIds = null)
     {
         $this->setHeaders("describeLayout");
         $arg = new stdClass();
@@ -789,7 +799,7 @@ class SforceBaseClient
      * object.
      *
      * @param string $type Object type
-     * @return DescribsSObjectResult
+     * @return mixed DescribsSObjectResult
      */
     public function describeSObject($type)
     {
@@ -805,7 +815,7 @@ class SforceBaseClient
      * and object properties) for the specified object or array of objects.
      *
      * @param array $arrayOfTypes Array of object types.
-     * @return DescribsSObjectResult
+     * @return mixed DescribsSObjectResult
      */
     public function describeSObjects($arrayOfTypes)
     {
@@ -819,7 +829,7 @@ class SforceBaseClient
      * custom apps, if any, available for the user who sends the call, including
      * the list of tabs defined for each app.
      *
-     * @return DescribeTabSetResult
+     * @return mixed DescribeTabSetResult
      */
     public function describeTabs()
     {
@@ -833,7 +843,7 @@ class SforceBaseClient
      * admin panel, after adding category group and assign it to Answers or Knowledge Articles
      *
      * @param string $sObjectType sObject Type
-     * @return DescribeDataCategoryGroupResult
+     * @return mixed DescribeDataCategoryGroupResult
      */
     public function describeDataCategoryGroups($sObjectType)
     {
@@ -847,17 +857,21 @@ class SforceBaseClient
     /**
      * Retrieves available category groups along with their data category structure for objects specified in the request.
      *
-     * @param DataCategoryGroupSobjectTypePair $pairs
-     * @param bool $topCategoriesOnly Object Type
-     * @return DescribeLayoutResult
+     * @param array $pairs
+     * @param bool  $topCategoriesOnly Object Type
+     * @return mixed DescribeLayoutResult
      */
     public function describeDataCategoryGroupStructures(array $pairs, $topCategoriesOnly)
     {
         $this->setHeaders('describeDataCategoryGroupStructures');
         $arg = new stdClass();
         $arg->pairs = $pairs;
-        $arg->topCategoriesOnly = new SoapVar($topCategoriesOnly, XSD_BOOLEAN, 'boolean',
-            'http://www.w3.org/2001/XMLSchema');
+        $arg->topCategoriesOnly = new SoapVar(
+            $topCategoriesOnly,
+            XSD_BOOLEAN,
+            'boolean',
+            'http://www.w3.org/2001/XMLSchema'
+        );
 
         return $this->sforce->describeDataCategoryGroupStructures($arg)->result;
     }
@@ -869,7 +883,7 @@ class SforceBaseClient
      * @param string $type Ojbect type
      * @param string $startDate Start date
      * @param string $endDate End Date
-     * @return GetDeletedResult
+     * @return mixed GetDeletedResult
      */
     public function getDeleted($type, $startDate, $endDate)
     {
@@ -889,7 +903,7 @@ class SforceBaseClient
      * @param string $type Ojbect type
      * @param string $startDate Start date
      * @param string $endDate End Date
-     * @return GetUpdatedResult
+     * @return mixed GetUpdatedResult
      */
     public function getUpdated($type, $startDate, $endDate)
     {
@@ -907,15 +921,14 @@ class SforceBaseClient
      * the specified criteria.
      *
      * @param string $query Query String
-     * @param QueryOptions $queryOptions Batch size limit.  OPTIONAL
      * @return QueryResult
      */
     public function query($query)
     {
         $this->setHeaders("query");
-        $raw = $this->sforce->query(array(
-            'queryString' => $query
-        ))->result;
+        $raw = $this->sforce->query([
+            'queryString' => $query,
+        ])->result;
         $QueryResult = new QueryResult($raw);
         $QueryResult->setSf($this); // Dependency Injection
         return $QueryResult;
@@ -925,7 +938,6 @@ class SforceBaseClient
      * Retrieves the next batch of objects from a query.
      *
      * @param string $queryLocator Represents the server-side cursor that tracks the current processing location in the query result set.
-     * @param QueryOptions $queryOptions Batch size limit.  OPTIONAL
      * @return QueryResult
      */
     public function queryMore($queryLocator)
@@ -949,9 +961,9 @@ class SforceBaseClient
     public function queryAll($query, $queryOptions = null)
     {
         $this->setHeaders("queryAll");
-        $raw = $this->sforce->queryAll(array(
-            'queryString' => $query
-        ))->result;
+        $raw = $this->sforce->queryAll([
+            'queryString' => $query,
+        ])->result;
         $QueryResult = new QueryResult($raw);
         $QueryResult->setSf($this); // Dependency Injection
         return $QueryResult;
@@ -981,7 +993,7 @@ class SforceBaseClient
      * Executes a text search in your organization's data.
      *
      * @param string $searchString Search string that specifies the text expression to search for.
-     * @return SearchResult
+     * @return mixed SearchResult
      */
     public function search($searchString)
     {
@@ -995,7 +1007,7 @@ class SforceBaseClient
     /**
      * Retrieves the current system timestamp (GMT) from the Web service.
      *
-     * @return timestamp
+     * @return mixed timestamp
      */
     public function getServerTimestamp()
     {
@@ -1031,7 +1043,7 @@ class SforceBaseClient
      * Changes a user's password to a system-generated value.
      *
      * @param string $userId Id of the User
-     * @return password
+     * @return mixed password
      */
     public function resetPassword($userId)
     {

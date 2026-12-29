@@ -1,4 +1,7 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
+
+namespace Davispeixoto\ForceDotComToolkitForPhp;
+
 /*
  * Copyright (c) 2007, salesforce.com, inc.
  * All rights reserved.
@@ -45,40 +48,38 @@ class SforceMetadataClient
 
         $phpversion = substr(PHP_VERSION, 0, strpos(PHP_VERSION, '-'));
         if ($phpversion > '5.1.2') {
-            $soapClientArray = array(
+            $soapClientArray = [
                 'user_agent' => 'salesforce-toolkit-php/' . $this->version,
                 'encoding' => 'utf-8',
                 'trace' => 1,
                 'compression' => SOAP_COMPRESSION_ACCEPT | SOAP_COMPRESSION_GZIP,
-                'sessionId' => $loginResult->sessionId
-            );
+                'sessionId' => $loginResult->sessionId,
+            ];
         } else {
-            $soapClientArray = array(
+            $soapClientArray = [
                 'user_agent' => 'salesforce-toolkit-php/' . $this->version,
                 'encoding' => 'utf-8',
                 'trace' => 1,
-                'sessionId' => $loginResult->sessionId
-            );
+                'sessionId' => $loginResult->sessionId,
+            ];
         }
 
         $this->sforce = new SoapClient($wsdl, $soapClientArray);
 
-        $sessionVar = array(
-            'sessionId' => new SoapVar($loginResult->sessionId, XSD_STRING)
-        );
+        $sessionVar = [
+            'sessionId' => new SoapVar($loginResult->sessionId, XSD_STRING),
+        ];
 
         $headerBody = new SoapVar($sessionVar, SOAP_ENC_OBJECT);
 
         $session_header = new SoapHeader($this->namespace, 'SessionHeader', $headerBody, false);
 
-        $header_array = array(
-            $session_header
-        );
+        $header_array = [
+            $session_header,
+        ];
 
         $this->sforce->__setSoapHeaders($header_array);
         $this->sforce->__setLocation($loginResult->metadataServerUrl);
-
-        return $this->sforce;
     }
 
     /**
@@ -112,13 +113,13 @@ class SforceMetadataClient
     public function setSessionHeader($sessionId)
     {
         $this->sforce->__setSoapHeaders(null);
-        $session_header = new SoapHeader($this->namespace, 'SessionHeader', array(
-            'sessionId' => $sessionId
-        ));
+        $session_header = new SoapHeader($this->namespace, 'SessionHeader', [
+            'sessionId' => $sessionId,
+        ]);
         $this->sessionId = $sessionId;
-        $header_array = array(
-            $session_header
-        );
+        $header_array = [
+            $session_header,
+        ];
         $this->_setClientId($header_array);
         $this->sforce->__setSoapHeaders($header_array);
     }
@@ -127,7 +128,7 @@ class SforceMetadataClient
     {
         $classArray = explode('\\', get_class($obj));
         $objtype = array_pop($classArray);
-        if (strpos($objtype, 'Sforce', 0) === 0) {
+        if (str_starts_with($objtype, 'Sforce')) {
             $objtype = substr($objtype, 6);
         }
 
@@ -146,8 +147,12 @@ class SforceMetadataClient
     {
         $encodedObj = new stdClass();
         $encodedObj->UpdateMetadata = $obj;
-        $encodedObj->UpdateMetadata->metadata = new SoapVar($obj->metadata, SOAP_ENC_OBJECT,
-            $this->getObjtype($obj->metadata), $this->namespace);
+        $encodedObj->UpdateMetadata->metadata = new SoapVar(
+            $obj->metadata,
+            SOAP_ENC_OBJECT,
+            $this->getObjtype($obj->metadata),
+            $this->namespace
+        );
 
         return $this->sforce->update($encodedObj);
     }
@@ -183,5 +188,10 @@ class SforceMetadataClient
     public function getLastResponseHeaders()
     {
         return $this->sforce->__getLastResponseHeaders();
+    }
+
+    private function _setClientId(array $header_array)
+    {
+        // TODO: Does NOTHING!
     }
 }

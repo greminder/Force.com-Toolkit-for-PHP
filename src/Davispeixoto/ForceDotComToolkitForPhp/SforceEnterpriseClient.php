@@ -1,35 +1,37 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
 
-    /*
-     * Copyright (c) 2007, salesforce.com, inc.
-     * All rights reserved.
-     *
-     * Redistribution and use in source and binary forms, with or without modification, are permitted provided
-     * that the following conditions are met:
-     *
-     *    Redistributions of source code must retain the above copyright notice, this list of conditions and the
-     *    following disclaimer.
-     *
-     *    Redistributions in binary form must reproduce the above copyright notice, this list of conditions and
-     *    the following disclaimer in the documentation and/or other materials provided with the distribution.
-     *
-     *    Neither the name of salesforce.com, inc. nor the names of its contributors may be used to endorse or
-     *    promote products derived from this software without specific prior written permission.
-     *
-     * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
-     * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
-     * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
-     * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
-     * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-     * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-     * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-     * POSSIBILITY OF SUCH DAMAGE.
-     */
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
-    /**
-     * This file contains two classes.
-     * @package SalesforceSoapClient
-     */
+/*
+ * Copyright (c) 2007, salesforce.com, inc.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided
+ * that the following conditions are met:
+ *
+ *    Redistributions of source code must retain the above copyright notice, this list of conditions and the
+ *    following disclaimer.
+ *
+ *    Redistributions in binary form must reproduce the above copyright notice, this list of conditions and
+ *    the following disclaimer in the documentation and/or other materials provided with the distribution.
+ *
+ *    Neither the name of salesforce.com, inc. nor the names of its contributors may be used to endorse or
+ *    promote products derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ * PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+ * TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/**
+ * This file contains two classes.
+ * @package SalesforceSoapClient
+ */
 use SoapParam;
 use SoapVar;
 use stdClass;
@@ -51,9 +53,8 @@ class SforceEnterpriseClient extends SforceBaseClient
     /**
      * Adds one or more new individual objects to your organization's data.
      * @param array $sObjects Array of one or more sObjects (up to 200) to create.
-     * @param AssignmentRuleHeader $assignment_header is optional.  Defaults to NULL
-     * @param MruHeader $mru_header is optional.  Defaults to NULL
-     * @return SaveResult
+     * @param string $type
+     * @return mixed SaveResult
      */
     public function create($sObjects, $type)
     {
@@ -81,14 +82,14 @@ class SforceEnterpriseClient extends SforceBaseClient
 
     /**
      * Updates one or more new individual objects to your organization's data.
-     * @param array sObjects    Array of sObjects
-     * @param AssignmentRuleHeader $assignment_header is optional.  Defaults to NULL
-     * @param MruHeader $mru_header is optional.  Defaults to NULL
-     * @return UpdateResult
+     * @param array                     $sObjects          Array of sObjects
+     * @param AssignmentRuleHeader|null $assignment_header is optional.  Defaults to NULL
+     * @param MruHeader|null            $mru_header        is optional.  Defaults to NULL
+     * @return mixed UpdateResult
      */
     public function update($sObjects, $type, $assignment_header = null, $mru_header = null)
     {
-        $arg = new stdClass;
+        $arg = new stdClass();
         $arg->sObjects = [];
         foreach ($sObjects as $sObject) {
             // FIX for fieldsToNull issue - allow array in fieldsToNull (STEP #1)
@@ -120,11 +121,11 @@ class SforceEnterpriseClient extends SforceBaseClient
      * @param string $ext_Id External Id
      * @param array $sObjects Array of sObjects
      * @param string $type The type of objects being upserted.
-     * @return UpsertResult
+     * @return mixed UpsertResult
      */
     public function upsert($ext_Id, $sObjects, $type = 'Contact')
     {
-        $arg = new stdClass;
+        $arg = new stdClass();
         $arg->sObjects = [];
         $arg->externalIDFieldName = new SoapVar($ext_Id, XSD_STRING, 'string', 'http://www.w3.org/2001/XMLSchema');
 
@@ -153,14 +154,18 @@ class SforceEnterpriseClient extends SforceBaseClient
      * Merge records
      *
      * @param stdclass $mergeRequest
-     * @param String $type
-     * @return unknown
+     * @param string   $type
+     * @return mixed
      */
     public function merge($mergeRequest, $type)
     {
-        $mergeRequest->masterRecord = new SoapVar($mergeRequest->masterRecord, SOAP_ENC_OBJECT, $type,
-            $this->namespace);
-        $arg = new stdClass;
+        $mergeRequest->masterRecord = new SoapVar(
+            $mergeRequest->masterRecord,
+            SOAP_ENC_OBJECT,
+            $type,
+            $this->namespace
+        );
+        $arg = new stdClass();
         $arg->request = new SoapVar($mergeRequest, SOAP_ENC_OBJECT, 'MergeRequest', $this->namespace);
 
         return parent::_merge($arg);

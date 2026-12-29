@@ -1,4 +1,6 @@
-<?php namespace Davispeixoto\ForceDotComToolkitForPhp;
+<?php
+
+namespace Davispeixoto\ForceDotComToolkitForPhp;
 
 /*
  * Copyright (c) 2007, salesforce.com, inc.
@@ -29,10 +31,7 @@ class SingleEmailMessage extends Email
 {
     public $ccAddresses;
 
-    public function __construct()
-    {
-
-    }
+    public function __construct() {}
 
     public function setBccAddresses($addresses)
     {
